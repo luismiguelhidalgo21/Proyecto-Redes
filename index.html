@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Cloud-TEC | Login</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+        }
+        .box {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            width: 350px;
+        }
+        h1 { text-align: center; color: #333; }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover { background: #5a67d8; }
+        .error { color: red; margin-top: 10px; }
+        .success { color: green; margin-top: 10px; }
+        .info {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1>☁️ Cloud-TEC</h1>
+        <p style="text-align:center;color:#666;">Sistema de Respaldo</p>
+        
+        <form id="form">
+            <input type="text" id="user" placeholder="Usuario" value="admin">
+            <input type="password" id="pass" placeholder="Contraseña" value="admin123">
+            <button type="submit">Iniciar Sesión</button>
+        </form>
+        
+        <div id="msg"></div>
+        
+        <div class="info">
+            <strong>🔐 Datos:</strong><br>
+            admin / admin123
+        </div>
+    </div>
+
+    <script>
+        // Limpiar TODO al cargar
+        sessionStorage.clear();
+        localStorage.clear();
+        
+        console.log('🧹 Storage limpiado');
+        
+        document.getElementById('form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const user = document.getElementById('user').value;
+            const pass = document.getElementById('pass').value;
+            const msg = document.getElementById('msg');
+            
+            msg.className = '';
+            msg.textContent = '⏳ Conectando...';
+            
+            try {
+                const res = await fetch('/api/auth/login.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: user, password: pass })
+                });
+                
+                const data = await res.json();
+                console.log('📦 Respuesta:', data);
+                
+                if (res.ok && data.success) {
+                    // GUARDAR TOKEN
+                    sessionStorage.setItem('auth_token', data.token);
+                    sessionStorage.setItem('user_data', JSON.stringify(data.user));
+                    
+                    // VERIFICAR QUE SE GUARDÓ
+                    const savedToken = sessionStorage.getItem('auth_token');
+                    console.log('💾 Token guardado:', savedToken ? 'SI ✅' : 'NO ❌');
+                    console.log('🔑 Token:', savedToken);
+                    
+                    if (savedToken) {
+                        msg.className = 'success';
+                        msg.textContent = '✅ Login exitoso! Redirigiendo...';
+                        
+                        setTimeout(() => {
+                            window.location.href = 'dashboard.html';
+                        }, 500);
+                    } else {
+                        throw new Error('No se pudo guardar el token');
+                    }
+                } else {
+                    throw new Error(data.error || 'Error de autenticación');
+                }
+            } catch (err) {
+                console.error('❌ Error:', err);
+                msg.className = 'error';
+                msg.textContent = '❌ ' + err.message;
+            }
+        });
+    </script>
+</body>
+</html>

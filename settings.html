@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud-TEC | Configuración</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: #f5f7fa;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 { font-size: 24px; display: flex; align-items: center; gap: 10px; }
+        .nav { display: flex; gap: 10px; }
+        .nav-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .nav-btn:hover { background: rgba(255,255,255,0.3); }
+        .container { padding: 40px; max-width: 1200px; margin: 0 auto; }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        .tab {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            color: #6b7280;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        .tab:hover { color: #667eea; }
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            font-weight: 600;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        .card h3 {
+            margin-bottom: 20px;
+            color: #1f2937;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #374151;
+            font-weight: 500;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        button {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        button:hover { background: #5a67d8; }
+        button.secondary {
+            background: #e5e7eb;
+            color: #374151;
+        }
+        button.danger {
+            background: #ef4444;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .table th {
+            text-align: left;
+            padding: 12px;
+            background: #f9fafb;
+            color: #6b7280;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+        .table td {
+            padding: 12px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .badge {
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-success { background: #d1fae5; color: #065f46; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #9ca3af;
+        }
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        .message.success {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid #10b981;
+        }
+        .message.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border-left: 4px solid #ef4444;
+        }
+        .config-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .config-info { flex: 1; }
+        .config-key {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 5px;
+        }
+        .config-desc {
+            font-size: 13px;
+            color: #6b7280;
+        }
+        .config-value {
+            font-family: monospace;
+            background: #f3f4f6;
+            padding: 4px 10px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>
+            <span>⚙️</span>
+            Cloud-TEC Configuración
+        </h1>
+        <div class="nav">
+            <a href="dashboard.html" class="nav-btn">📊 Dashboard</a>
+            <button class="nav-btn" onclick="logout()">🚪 Salir</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="message" class="message"></div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('system')">🔧 Sistema</button>
+            <button class="tab" onclick="showTab('users')">👥 Usuarios</button>
+            <button class="tab" onclick="showTab('ssh')">🔑 Claves SSH</button>
+            <button class="tab" onclick="showTab('backup')">💾 Respaldos</button>
+        </div>
+
+        <!-- Tab Sistema -->
+        <div id="systemTab" class="tab-content active">
+            <div class="card">
+                <h3>📊 Configuración del Sistema</h3>
+                <div id="systemConfig"></div>
+            </div>
+        </div>
+
+        <!-- Tab Usuarios -->
+        <div id="usersTab" class="tab-content">
+            <div class="card">
+                <h3>➕ Crear Nuevo Usuario</h3>
+                <form id="createUserForm">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div class="form-group">
+                            <label>Usuario *</label>
+                            <input type="text" id="newUsername" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Contraseña *</label>
+                            <input type="password" id="newPassword" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="newEmail">
+                        </div>
+                        <div class="form-group">
+                            <label>Nombre Completo</label>
+                            <input type="text" id="newFullName">
+                        </div>
+                        <div class="form-group">
+                            <label>Rol</label>
+                            <select id="newRole">
+                                <option value="user">Usuario</option>
+                                <option value="admin">Administrador</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit">Crear Usuario</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>👥 Usuarios del Sistema</h3>
+                <div id="usersList"></div>
+            </div>
+        </div>
+
+        <!-- Tab SSH -->
+        <div id="sshTab" class="tab-content">
+            <div class="card">
+                <h3>🔐 Agregar Clave SSH</h3>
+                <form id="sshKeyForm">
+                    <div class="form-group">
+                        <label>Nombre de la Clave</label>
+                        <input type="text" id="keyName" placeholder="Ej: Servidor Principal" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Clave Pública</label>
+                        <textarea id="publicKey" rows="4" placeholder="ssh-rsa AAAAB3NzaC1yc2EAAA..." required></textarea>
+                    </div>
+                    <button type="submit">Agregar Clave</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>📋 Claves Registradas</h3>
+                <div id="sshKeysList"></div>
+            </div>
+        </div>
+
+        <!-- Tab Respaldos -->
+        <div id="backupTab" class="tab-content">
+            <div class="card">
+                <h3>💾 Configuración de Respaldos</h3>
+                <div class="config-item">
+                    <div class="config-info">
+                        <div class="config-key">Directorio de Respaldos</div>
+                        <div class="config-desc">Ruta donde se almacenan los respaldos</div>
+                    </div>
+                    <div>
+                        <code class="config-value" id="backupRoot">/var/backups/cloudtec</code>
+                        <button onclick="editConfig('backup_root')" style="margin-left: 10px;">✏️</button>
+                    </div>
+                </div>
+                <div class="config-item">
+                    <div class="config-info">
+                        <div class="config-key">Tareas Concurrentes</div>
+                        <div class="config-desc">Número máximo de tareas simultáneas</div>
+                    </div>
+                    <div>
+                        <code class="config-value" id="maxTasks">3</code>
+                        <button onclick="editConfig('max_concurrent_tasks')" style="margin-left: 10px;">✏️</button>
+                    </div>
+                </div>
+                <div class="config-item">
+                    <div class="config-info">
+                        <div class="config-key">Días de Retención</div>
+                        <div class="config-desc">Tiempo que se conservan los respaldos</div>
+                    </div>
+                    <div>
+                        <code class="config-value" id="retentionDays">30</code>
+                        <button onclick="editConfig('retention_days')" style="margin-left: 10px;">✏️</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const token = sessionStorage.getItem('auth_token');
+        const userData = sessionStorage.getItem('user_data');
+        
+        if (!token) {
+            window.location.href = 'index.html';
+        }
+        
+        let user = null;
+        try {
+            user = JSON.parse(userData);
+            if (user.role !== 'admin') {
+                alert('Acceso denegado. Se requiere rol de administrador.');
+                window.location.href = 'dashboard.html';
+            }
+        } catch(e) {
+            window.location.href = 'index.html';
+        }
+        
+        function showMessage(text, type) {
+            const msg = document.getElementById('message');
+            msg.textContent = text;
+            msg.className = `message ${type}`;
+            msg.style.display = 'block';
+            setTimeout(() => msg.style.display = 'none', 3000);
+        }
+        
+        function showTab(tabId) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabId + 'Tab').classList.add('active');
+            
+            if (tabId === 'system') loadSystemConfig();
+            else if (tabId === 'users') loadUsers();
+            else if (tabId === 'ssh') loadSSHKeys();
+        }
+        
+        async function loadSystemConfig() {
+            try {
+                const res = await fetch('/api/config/get.php', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                
+                if (data.success) {
+                    let html = '';
+                    data.config.forEach(c => {
+                        html += `
+                            <div class="config-item">
+                                <div class="config-info">
+                                    <div class="config-key">${c.config_key}</div>
+                                    <div class="config-desc">${c.description || ''}</div>
+                                </div>
+                                <div>
+                                    <code class="config-value">${c.config_value}</code>
+                                    <button onclick="editConfig('${c.config_key}')" style="margin-left: 10px;">✏️</button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    document.getElementById('systemConfig').innerHTML = html;
+                }
+            } catch(e) {
+                console.error(e);
+            }
+        }
+        
+        async function loadUsers() {
+            try {
+                const res = await fetch('/api/config/get.php', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                
+                if (data.success) {
+                    let html = '<table class="table"><thead><tr><th>Usuario</th><th>Email</th><th>Rol</th><th>Estado</th><th>Último Acceso</th></tr></thead><tbody>';
+                    data.users.forEach(u => {
+                        html += `
+                            <tr>
+                                <td><strong>${u.username}</strong><br><small>${u.full_name || ''}</small></td>
+                                <td>${u.email || '-'}</td>
+                                <td><span class="badge ${u.role === 'admin' ? 'badge-danger' : 'badge-success'}">${u.role}</span></td>
+                                <td><span class="badge ${u.active ? 'badge-success' : 'badge-warning'}">${u.active ? 'Activo' : 'Inactivo'}</span></td>
+                                <td>${u.last_login ? new Date(u.last_login).toLocaleString() : 'Nunca'}</td>
+                            </tr>
+                        `;
+                    });
+                    html += '</tbody></table>';
+                    document.getElementById('usersList').innerHTML = html;
+                }
+            } catch(e) {
+                console.error(e);
+            }
+        }
+        
+        async function loadSSHKeys() {
+            try {
+                const res = await fetch('/api/config/get.php', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                
+                if (data.success) {
+                    let html = '<table class="table"><thead><tr><th>Nombre</th><th>Usuario</th><th>Fingerprint</th><th>Creada</th></tr></thead><tbody>';
+                    data.ssh_keys.forEach(k => {
+                        html += `
+                            <tr>
+                                <td>${k.key_name}</td>
+                                <td>${k.username}</td>
+                                <td><code>${k.fingerprint || 'No disponible'}</code></td>
+                                <td>${new Date(k.created_at).toLocaleDateString()}</td>
+                            </tr>
+                        `;
+                    });
+                    html += '</tbody></table>';
+                    document.getElementById('sshKeysList').innerHTML = html || '<p>No hay claves SSH registradas</p>';
+                }
+            } catch(e) {
+                console.error(e);
+            }
+        }
+        
+        function editConfig(key) {
+            const newValue = prompt(`Nuevo valor para ${key}:`);
+            if (newValue) {
+                updateConfig(key, newValue);
+            }
+        }
+        
+        async function updateConfig(key, value) {
+            try {
+                const res = await fetch('/api/config/update.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ config_key: key, config_value: value })
+                });
+                const data = await res.json();
+                
+                if (data.success) {
+                    showMessage('Configuración actualizada', 'success');
+                    loadSystemConfig();
+                } else {
+                    showMessage(data.error, 'error');
+                }
+            } catch(e) {
+                showMessage('Error al actualizar', 'error');
+            }
+        }
+        
+        document.getElementById('createUserForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const userData = {
+                username: document.getElementById('newUsername').value,
+                password: document.getElementById('newPassword').value,
+                email: document.getElementById('newEmail').value,
+                full_name: document.getElementById('newFullName').value,
+                role: document.getElementById('newRole').value
+            };
+            
+            try {
+                const res = await fetch('/api/users/create.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(userData)
+                });
+                const data = await res.json();
+                
+                if (data.success) {
+                    showMessage('Usuario creado exitosamente', 'success');
+                    document.getElementById('createUserForm').reset();
+                    loadUsers();
+                } else {
+                    showMessage(data.error, 'error');
+                }
+            } catch(e) {
+                showMessage('Error al crear usuario', 'error');
+            }
+        });
+        
+        function logout() {
+            sessionStorage.clear();
+            window.location.href = 'index.html';
+        }
+        
+        // Cargar datos iniciales
+        loadSystemConfig();
+    </script>
+</body>
+</html>

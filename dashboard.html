@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Cloud-TEC Dashboard</title>
+    <style>
+        body { font-family: Arial; margin: 0; background: #f5f5f5; }
+        .header { background: #667eea; color: white; padding: 20px; display: flex; justify-content: space-between; }
+        button { padding: 10px 20px; background: white; color: #667eea; border: none; border-radius: 5px; cursor: pointer; }
+        .content { padding: 20px; }
+        .card { background: white; padding: 20px; border-radius: 10px; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>☁️ Cloud-TEC</h1>
+        <div>
+            <span id="user"></span>
+	    <button onclick="window.location.href='settings.html'">⚙️ Configuración</button>
+            <button onclick="logout()">Salir</button>
+        </div>
+    </div>
+    
+    <div class="content">
+        <div class="card">
+            <h2>✅ Dashboard funcionando</h2>
+            <p>Token: <span id="tokenStatus"></span></p>
+            <p>Usuario: <span id="userInfo"></span></p>
+        </div>
+    </div>
+
+    <script>
+        // Verificar token
+        const token = sessionStorage.getItem('auth_token');
+        const userData = sessionStorage.getItem('user_data');
+        
+        console.log('🔍 Verificando...');
+        console.log('Token existe:', !!token);
+        console.log('UserData existe:', !!userData);
+        
+        if (!token) {
+            console.log('❌ No hay token, redirigiendo...');
+            window.location.href = 'index.html';
+        } else {
+            document.getElementById('tokenStatus').textContent = '✅ ' + token.substring(0, 20) + '...';
+            
+            try {
+                const user = JSON.parse(userData);
+                document.getElementById('user').textContent = user.username;
+                document.getElementById('userInfo').textContent = JSON.stringify(user);
+            } catch(e) {
+                document.getElementById('user').textContent = 'Admin';
+            }
+            
+            console.log('✅ Dashboard cargado correctamente');
+        }
+        
+        function logout() {
+            sessionStorage.clear();
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>
